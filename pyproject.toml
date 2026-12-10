@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ochre"
+version = "0.1.0"
+description = "OCHRE: a radiology report evaluation metric with normal/abnormal weighted scoring"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Lukas Buess" }]
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "transformers>=4.55,<6",
+    "accelerate",
+    "pandas",
+    "tqdm",
+]
+
+[project.scripts]
+ochre = "ochre.cli:main"
+
+[tool.setuptools]
+packages = ["ochre"]

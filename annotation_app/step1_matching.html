@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matched Findings Annotator</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6777;
+      --border: #d7dfe8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .container {
+      max-width: 1900px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .spacer { flex: 1; }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    button, .button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .primary {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .danger {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+
+    .progress-wrap {
+      width: 180px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1.25fr 1.25fr 340px;
+      gap: 10px;
+    }
+
+    @media (max-width: 1150px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel-title {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+    }
+
+    .text-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 320px;
+      max-height: 68vh;
+      overflow: auto;
+      white-space: pre-wrap;
+      user-select: text;
+      line-height: 1.8;
+      background: #fff;
+      font-size: 0.95rem;
+    }
+
+    .hl {
+      border-radius: 4px;
+      padding: 0 1px;
+    }
+
+    .hl.active {
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.35);
+    }
+
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+
+    .matches {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 45vh;
+      overflow: auto;
+      margin-top: 8px;
+    }
+
+    .match {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .cases {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 80vh;
+      overflow: auto;
+      margin-top: 8px;
+    }
+
+    .case-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      background: #fff;
+    }
+
+    .case-item.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .match.active {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      margin-top: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .meta {
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .summary {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    .kbd {
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      background: #f8fafc;
+      padding: 1px 5px;
+      font-size: 0.76rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="row">
+        <h1>Matched Findings Annotator</h1>
+        <span class="pill" id="caseMeta">No dataset loaded</span>
+        <span class="pill" id="autosaveMeta">Autosave: Off</span>
+        <span class="spacer"></span>
+        <div class="row">
+          <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+          <span id="progressText" class="muted" style="font-size:0.82rem;">0/0 annotated</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <label class="button" for="fileInput">Load Dataset JSON</label>
+        <input id="fileInput" type="file" accept="application/json" style="display:none" />
+        <input id="importInput" type="file" accept="application/json" style="display:none" />
+        <button id="autosaveBtn" disabled>Set Autosave File</button>
+        <button id="importBtn" disabled>Import Annotations</button>
+        <button id="exportBtn" disabled>Export Annotations</button>
+
+        <span class="spacer"></span>
+
+        <button id="prevBtn" disabled>Prev Case</button>
+        <button id="nextBtn" disabled>Next Case</button>
+      </div>
+
+      <div class="muted" style="margin-top:8px;font-size:0.86rem;">
+        Select text to add highlight for the active match. Select highlighted text again to remove.
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card">
+        <h2 class="panel-title">Cases</h2>
+        <div id="caseList" class="cases"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="panel-title">Ground Truth</h2>
+        <div id="groundTruthText" class="text-panel"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="panel-title">Prediction</h2>
+        <div id="predictionText" class="text-panel"></div>
+      </div>
+
+      <div class="card">
+        <div class="section">
+          <div class="row">
+            <strong>Matches</strong>
+            <span class="spacer"></span>
+            <span class="pill">Active: <strong id="activeLabel">None</strong></span>
+          </div>
+          <div class="meta" style="margin-top:6px;">Create one match per finding. Shared text may belong to multiple matches.</div>
+          <div class="row" style="margin-top:8px;">
+            <button id="addMatchBtn" class="primary" disabled>Add Match</button>
+            <button id="deleteMatchBtn" class="danger" disabled>Delete</button>
+            <button id="clearCaseBtn" class="danger" disabled>Clear Case</button>
+          </div>
+          <div id="matchList" class="matches"></div>
+        </div>
+
+        <div class="section">
+          <strong>Active Match</strong>
+          <div class="row" style="margin-top:8px;">
+            <span class="pill">Match ID: <strong id="activeMatchId">-</strong></span>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="meta" for="commentInput">Comment</label>
+            <textarea id="commentInput" rows="3" placeholder="Optional comment for this active match"></textarea>
+          </div>
+        </div>
+
+        <div class="section meta">
+          Shortcuts:
+          <div style="margin-top:6px;">
+            <span class="kbd">M</span> add match,
+            <span class="kbd">1-9</span> select match
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      cases: [],
+      index: -1,
+      annotations: {},
+      activeMatchId: null,
+      autosaveFileHandle: null,
+      autosaveTimer: null,
+      palette: [
+        '#fecaca', '#fdba74', '#fde68a', '#bef264', '#86efac', '#67e8f9',
+        '#93c5fd', '#c4b5fd', '#f9a8d4', '#a7f3d0', '#fcd34d', '#99f6e4'
+      ]
+    };
+
+    const el = {
+      fileInput: document.getElementById('fileInput'),
+      importInput: document.getElementById('importInput'),
+      autosaveBtn: document.getElementById('autosaveBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+      importBtn: document.getElementById('importBtn'),
+      prevBtn: document.getElementById('prevBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      caseList: document.getElementById('caseList'),
+      caseMeta: document.getElementById('caseMeta'),
+      autosaveMeta: document.getElementById('autosaveMeta'),
+      progressText: document.getElementById('progressText'),
+      progressBar: document.getElementById('progressBar'),
+      groundTruthText: document.getElementById('groundTruthText'),
+      predictionText: document.getElementById('predictionText'),
+      addMatchBtn: document.getElementById('addMatchBtn'),
+      deleteMatchBtn: document.getElementById('deleteMatchBtn'),
+      clearCaseBtn: document.getElementById('clearCaseBtn'),
+      matchList: document.getElementById('matchList'),
+      activeLabel: document.getElementById('activeLabel'),
+      activeMatchId: document.getElementById('activeMatchId'),
+      commentInput: document.getElementById('commentInput')
+    };
+
+    function getCase() {
+      if (state.index < 0 || state.index >= state.cases.length) return null;
+      return state.cases[state.index];
+    }
+
+    function ensureAnn(caseId) {
+      if (!state.annotations[caseId]) state.annotations[caseId] = { id: caseId, matches: [] };
+      return state.annotations[caseId];
+    }
+
+    function buildExportPayload() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+
+      const out = state.cases.map(c => {
+        const ann = ensureAnn(c.id);
+        return {
+          id: c.id,
+          matches: ann.matches.map(m => ({
+            match_id: m.match_id,
+            comment: m.comment || '',
+            color: m.color,
+            ground_truth_char_spans: normalizeSpans(m.ground_truth_char_spans),
+            prediction_char_spans: normalizeSpans(m.prediction_char_spans),
+            ground_truth_text: normalizeSpans(m.ground_truth_char_spans).map(([s, e]) => (c.data.ground_truth || '').slice(s, e)).join(' | '),
+            prediction_text: normalizeSpans(m.prediction_char_spans).map(([s, e]) => (c.data.prediction || '').slice(s, e)).join(' | ')
+          }))
+        };
+      });
+
+      return {
+        filenameDatePart: datePart,
+        filenameTimePart: timePart,
+        payload: {
+          exported_at: `${datePart} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+          cases: out
+        }
+      };
+    }
+
+    function supportsFileAutosave() {
+      return typeof window.showSaveFilePicker === 'function';
+    }
+
+    async function writeAutosaveNow() {
+      if (!state.autosaveFileHandle || !state.cases.length) return;
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const timePart = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const { payload } = buildExportPayload();
+      payload.autosaved_at = `${datePart} ${timePart}`;
+      const writable = await state.autosaveFileHandle.createWritable();
+      await writable.write(JSON.stringify(payload, null, 2));
+      await writable.close();
+    }
+
+    function scheduleAutosave() {
+      if (!state.autosaveFileHandle) return;
+      if (state.autosaveTimer) clearTimeout(state.autosaveTimer);
+      state.autosaveTimer = setTimeout(() => {
+        writeAutosaveNow().catch((err) => {
+          console.error('Autosave failed:', err);
+        });
+      }, 300);
+    }
+
+    async function pickAutosaveFile() {
+      if (!supportsFileAutosave()) {
+        alert('Autosave file picker is not supported in this browser.');
+        return;
+      }
+      try {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `matched_findings_autosave_${datePart}_${timePart}.json`,
+          types: [{ description: 'JSON files', accept: { 'application/json': ['.json'] } }]
+        });
+        state.autosaveFileHandle = handle;
+        await writeAutosaveNow();
+        renderHeader();
+        renderControls();
+      } catch (_err) {
+        // User cancelled or picker unavailable.
+      }
+    }
+
+    function applyImportedMatches(byId) {
+      state.cases.forEach(item => {
+        const src = byId[item.id];
+        if (!src || !Array.isArray(src.matches)) return;
+        state.annotations[item.id] = {
+          id: item.id,
+          matches: src.matches.map((m, idx) => ({
+            id: m.id || `match_${idx + 1}`,
+            match_id: m.match_id || `M${idx + 1}`,
+            label: m.label || `Match ${idx + 1}`,
+            comment: m.comment || '',
+            color: m.color || state.palette[idx % state.palette.length],
+            ground_truth_char_spans: normalizeSpans(m.ground_truth_char_spans || []),
+            prediction_char_spans: normalizeSpans(m.prediction_char_spans || [])
+          }))
+        };
+      });
+    }
+
+    function normalizeSpans(spans) {
+      if (!Array.isArray(spans) || !spans.length) return [];
+      const cleaned = spans
+        .map(s => [Number(s[0]), Number(s[1])])
+        .filter(s => Number.isInteger(s[0]) && Number.isInteger(s[1]) && s[1] > s[0])
+        .sort((a, b) => a[0] - b[0]);
+      if (!cleaned.length) return [];
+      const merged = [cleaned[0]];
+      for (let i = 1; i < cleaned.length; i += 1) {
+        const prev = merged[merged.length - 1];
+        const cur = cleaned[i];
+        if (cur[0] <= prev[1]) prev[1] = Math.max(prev[1], cur[1]);
+        else merged.push(cur);
+      }
+      return merged;
+    }
+
+    function addSpan(spans, start, end) {
+      return normalizeSpans([...(spans || []), [start, end]]);
+    }
+
+    function removeSpan(spans, start, end) {
+      const out = [];
+      (spans || []).forEach(([s, e]) => {
+        if (e <= start || s >= end) out.push([s, e]);
+        else {
+          if (s < start) out.push([s, start]);
+          if (e > end) out.push([end, e]);
+        }
+      });
+      return normalizeSpans(out);
+    }
+
+    function isCovered(spans, start, end) {
+      let cursor = start;
+      for (const [s, e] of normalizeSpans(spans)) {
+        if (e <= cursor) continue;
+        if (s > cursor) return false;
+        cursor = Math.max(cursor, e);
+        if (cursor >= end) return true;
+      }
+      return false;
+    }
+
+    function getSelectionOffsets(container) {
+      const selection = window.getSelection();
+      if (!selection || !selection.rangeCount) return null;
+      const range = selection.getRangeAt(0);
+      if (range.collapsed) return null;
+      if (!container.contains(range.commonAncestorContainer)) return null;
+
+      const pre = range.cloneRange();
+      pre.selectNodeContents(container);
+      pre.setEnd(range.startContainer, range.startOffset);
+      const start = pre.toString().length;
+      const end = start + range.toString().length;
+      return end > start ? { start, end } : null;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function extractTextBySpans(text, spans) {
+      if (!spans?.length) return '-';
+      const joined = normalizeSpans(spans).map(([s, e]) => text.slice(s, e)).join(' | ');
+      return joined.length > 95 ? `${joined.slice(0, 95)}...` : joined;
+    }
+
+    function getActiveMatch() {
+      const c = getCase();
+      if (!c || !state.activeMatchId) return null;
+      const ann = ensureAnn(c.id);
+      return ann.matches.find(m => m.id === state.activeMatchId) || null;
+    }
+
+    function getNextMatchNumber(matches) {
+      let maxNum = 0;
+      (matches || []).forEach(m => {
+        const idMatch = /^match_(\d+)$/.exec(String(m.id || ''));
+        const matchIdMatch = /^M(\d+)$/.exec(String(m.match_id || ''));
+        const n1 = idMatch ? Number(idMatch[1]) : 0;
+        const n2 = matchIdMatch ? Number(matchIdMatch[1]) : 0;
+        maxNum = Math.max(maxNum, n1, n2);
+      });
+      return maxNum + 1;
+    }
+
+    function createMatch() {
+      const c = getCase();
+      if (!c) return;
+      const ann = ensureAnn(c.id);
+      const nextNum = getNextMatchNumber(ann.matches);
+      const id = `match_${nextNum}`;
+      ann.matches.push({
+        id,
+        match_id: `M${nextNum}`,
+        label: `Match ${nextNum}`,
+        comment: '',
+        color: state.palette[(nextNum - 1) % state.palette.length],
+        ground_truth_char_spans: [],
+        prediction_char_spans: []
+      });
+      state.activeMatchId = id;
+      scheduleAutosave();
+      render();
+    }
+
+    function deleteActiveMatch() {
+      const c = getCase();
+      if (!c || !state.activeMatchId) return;
+      const ann = ensureAnn(c.id);
+      ann.matches = ann.matches.filter(m => m.id !== state.activeMatchId);
+      state.activeMatchId = ann.matches[0]?.id || null;
+      scheduleAutosave();
+      render();
+    }
+
+    function clearCase() {
+      const c = getCase();
+      if (!c) return;
+      ensureAnn(c.id).matches = [];
+      state.activeMatchId = null;
+      scheduleAutosave();
+      render();
+    }
+
+    function setActiveMatch(id) {
+      state.activeMatchId = id;
+      render();
+    }
+
+    function renderReport(container, reportType, text) {
+      const c = getCase();
+      if (!c) {
+        container.textContent = '';
+        return;
+      }
+      const ann = ensureAnn(c.id);
+      const activeId = state.activeMatchId;
+
+      const colors = Array.from({ length: text.length }, () => []);
+      const active = new Array(text.length).fill(false);
+
+      ann.matches.forEach(m => {
+        const key = reportType === 'ground_truth' ? 'ground_truth_char_spans' : 'prediction_char_spans';
+        normalizeSpans(m[key]).forEach(([s0, e0]) => {
+          const s = Math.max(0, Math.min(text.length, s0));
+          const e = Math.max(0, Math.min(text.length, e0));
+          for (let i = s; i < e; i += 1) {
+            if (!colors[i].includes(m.color)) colors[i].push(m.color);
+            if (m.id === activeId) active[i] = true;
+          }
+        });
+      });
+
+      function sameColors(a, b) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+        return true;
+      }
+
+      function styleFor(list, isActive) {
+        if (!list.length) return '';
+        if (list.length === 1) return `background:${list[0]};`;
+        const step = 100 / list.length;
+        const stops = list.map((c, i) => `${c} ${(i * step).toFixed(2)}% ${((i + 1) * step).toFixed(2)}%`).join(', ');
+        const ring = isActive ? 'box-shadow:inset 0 0 0 1px rgba(15,23,42,0.35);' : '';
+        return `background:linear-gradient(90deg, ${stops});${ring}`;
+      }
+
+      let html = '';
+      let i = 0;
+      while (i < text.length) {
+        const list = colors[i];
+        const isActive = active[i];
+        let j = i + 1;
+        while (j < text.length && sameColors(colors[j], list) && active[j] === isActive) j += 1;
+        const segment = escapeHtml(text.slice(i, j));
+        if (!list.length) html += segment;
+        else html += `<span class="hl ${isActive ? 'active' : ''}" style="${styleFor(list, isActive)}">${segment}</span>`;
+        i = j;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function applySelection(reportType, start, end) {
+      const c = getCase();
+      if (!c) return;
+      let m = getActiveMatch();
+      if (!m) {
+        createMatch();
+        m = getActiveMatch();
+        if (!m) return;
+      }
+
+      const key = reportType === 'ground_truth' ? 'ground_truth_char_spans' : 'prediction_char_spans';
+      const current = normalizeSpans(m[key]);
+      const mode = isCovered(current, start, end) ? 'remove' : 'add';
+
+      m[key] = mode === 'add' ? addSpan(current, start, end) : removeSpan(current, start, end);
+      scheduleAutosave();
+      render();
+    }
+
+    function renderMatchList() {
+      const c = getCase();
+      if (!c) {
+        el.matchList.innerHTML = '';
+        el.activeLabel.textContent = 'None';
+        return;
+      }
+      const ann = ensureAnn(c.id);
+      if (!ann.matches.some(m => m.id === state.activeMatchId)) {
+        state.activeMatchId = ann.matches[0]?.id || null;
+      }
+      const active = ann.matches.find(m => m.id === state.activeMatchId) || null;
+      el.activeLabel.textContent = active ? active.label : 'None';
+
+      if (!ann.matches.length) {
+        el.matchList.innerHTML = '<div class="muted">No matches yet. Click "Add Match" and select text.</div>';
+        return;
+      }
+
+      el.matchList.innerHTML = ann.matches.map(m => {
+        const gtChars = normalizeSpans(m.ground_truth_char_spans).reduce((n, [s, e]) => n + (e - s), 0);
+        const prChars = normalizeSpans(m.prediction_char_spans).reduce((n, [s, e]) => n + (e - s), 0);
+        const activeClass = m.id === state.activeMatchId ? 'active' : '';
+        return `
+          <div class="match ${activeClass}" data-id="${m.id}">
+            <div class="dot" style="background:${m.color};"></div>
+            <div>
+              <div><strong>${escapeHtml(m.label)}</strong> <span class="meta">[${escapeHtml(m.match_id)} | GT ${gtChars} | Pred ${prChars}]</span></div>
+              <div class="summary">GT: ${escapeHtml(extractTextBySpans(c.data.ground_truth || '', m.ground_truth_char_spans))}</div>
+              <div class="summary">Pred: ${escapeHtml(extractTextBySpans(c.data.prediction || '', m.prediction_char_spans))}</div>
+              <div class="summary">Comment: ${escapeHtml(m.comment || '-')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActiveEditor() {
+      const m = getActiveMatch();
+      el.activeMatchId.textContent = m?.match_id || '-';
+      el.commentInput.disabled = !m;
+      el.commentInput.value = m?.comment || '';
+    }
+
+    function renderCaseList() {
+      if (!state.cases.length) {
+        el.caseList.innerHTML = '';
+        return;
+      }
+      el.caseList.innerHTML = state.cases.map((item, idx) => {
+        const ann = ensureAnn(item.id);
+        const count = ann.matches.length;
+        const active = idx === state.index ? 'active' : '';
+        return `<div class="case-item ${active}" data-case-index="${idx}">Case ${idx + 1} (${count} matches)</div>`;
+      }).join('');
+    }
+
+    function renderHeader() {
+      const c = getCase();
+      el.autosaveMeta.textContent = state.autosaveFileHandle
+        ? `Autosave: ${state.autosaveFileHandle.name || 'On'}`
+        : 'Autosave: Off';
+      if (!c) {
+        el.caseMeta.textContent = 'No dataset loaded';
+        el.progressText.textContent = '0/0 annotated';
+        el.progressBar.style.width = '0%';
+        return;
+      }
+      const ann = ensureAnn(c.id);
+      el.caseMeta.textContent = `Case ${state.index + 1}/${state.cases.length} | ${c.id} | Matches: ${ann.matches.length}`;
+
+      const done = state.cases.reduce((n, item) => n + (ensureAnn(item.id).matches.length > 0 ? 1 : 0), 0);
+      const pct = state.cases.length ? Math.round((done / state.cases.length) * 100) : 0;
+      el.progressText.textContent = `${done}/${state.cases.length} annotated`;
+      el.progressBar.style.width = `${pct}%`;
+    }
+
+    function renderControls() {
+      const loaded = state.cases.length > 0;
+      const ann = loaded ? ensureAnn(getCase().id) : null;
+      const hasActive = Boolean(ann && ann.matches.some(m => m.id === state.activeMatchId));
+
+      el.exportBtn.disabled = !loaded;
+      el.importBtn.disabled = !loaded;
+      el.autosaveBtn.disabled = !loaded;
+      el.prevBtn.disabled = !loaded || state.index <= 0;
+      el.nextBtn.disabled = !loaded || state.index >= state.cases.length - 1;
+      el.addMatchBtn.disabled = !loaded;
+      el.deleteMatchBtn.disabled = !loaded || !hasActive;
+      el.clearCaseBtn.disabled = !loaded;
+    }
+
+    function render() {
+      renderHeader();
+      renderCaseList();
+      renderMatchList();
+      renderActiveEditor();
+      const c = getCase();
+      renderReport(el.groundTruthText, 'ground_truth', c?.data?.ground_truth || '');
+      renderReport(el.predictionText, 'prediction', c?.data?.prediction || '');
+      renderControls();
+    }
+
+    function loadDataset(raw) {
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (_e) {
+        alert('Invalid JSON file.');
+        return;
+      }
+      if (!Array.isArray(parsed)) {
+        alert('Dataset must be an array.');
+        return;
+      }
+
+      const valid = parsed.filter(x => x && x.id && x.data && typeof x.data.ground_truth === 'string' && typeof x.data.prediction === 'string');
+      if (!valid.length) {
+        alert('No valid cases found.');
+        return;
+      }
+
+      state.cases = valid;
+      state.index = 0;
+      state.activeMatchId = null;
+      state.annotations = {};
+      valid.forEach(item => ensureAnn(item.id));
+      render();
+    }
+
+    function importAnnotations(raw) {
+      if (!state.cases.length) {
+        alert('Load dataset first, then import annotations.');
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (_e) {
+        alert('Invalid annotations JSON.');
+        return;
+      }
+
+      const list = Array.isArray(parsed) ? parsed : parsed?.cases;
+      if (!Array.isArray(list)) {
+        alert('Annotations file must be an array.');
+        return;
+      }
+
+      const byId = Object.fromEntries(list.filter(x => x && x.id).map(x => [x.id, x]));
+      applyImportedMatches(byId);
+      scheduleAutosave();
+      render();
+    }
+
+    function exportAnnotations() {
+      const { filenameDatePart, filenameTimePart, payload } = buildExportPayload();
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `matched_findings_annotations_${filenameDatePart}_${filenameTimePart}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function navigate(delta) {
+      const next = state.index + delta;
+      if (next < 0 || next >= state.cases.length) return;
+      state.index = next;
+      state.activeMatchId = null;
+      render();
+    }
+
+    el.fileInput.addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadDataset(String(reader.result || ''));
+      reader.readAsText(file);
+      ev.target.value = '';
+    });
+
+    el.importInput.addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => importAnnotations(String(reader.result || ''));
+      reader.readAsText(file);
+      ev.target.value = '';
+    });
+
+    el.exportBtn.addEventListener('click', exportAnnotations);
+    el.importBtn.addEventListener('click', () => el.importInput.click());
+    el.autosaveBtn.addEventListener('click', () => {
+      if (!supportsFileAutosave()) {
+        alert('Autosave file writing is not supported in this browser. Please use Chrome or Edge.');
+        return;
+      }
+      pickAutosaveFile().catch((err) => {
+        console.error('Autosave file setup failed:', err);
+      });
+    });
+    el.prevBtn.addEventListener('click', () => navigate(-1));
+    el.nextBtn.addEventListener('click', () => navigate(1));
+    el.addMatchBtn.addEventListener('click', createMatch);
+    el.deleteMatchBtn.addEventListener('click', deleteActiveMatch);
+    el.clearCaseBtn.addEventListener('click', clearCase);
+
+    el.matchList.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!(t instanceof HTMLElement)) return;
+      const row = t.closest('.match');
+      const id = row?.getAttribute('data-id');
+      if (id) setActiveMatch(id);
+    });
+
+    el.caseList.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!(t instanceof HTMLElement)) return;
+      const row = t.closest('.case-item');
+      const idx = Number(row?.getAttribute('data-case-index'));
+      if (!Number.isInteger(idx) || idx < 0 || idx >= state.cases.length) return;
+      state.index = idx;
+      state.activeMatchId = null;
+      render();
+    });
+
+    el.commentInput.addEventListener('change', (ev) => {
+      const target = ev.target;
+      if (!(target instanceof HTMLTextAreaElement)) return;
+      const m = getActiveMatch();
+      if (!m) return;
+      m.comment = target.value.trim();
+      scheduleAutosave();
+      renderMatchList();
+      renderActiveEditor();
+    });
+
+    [el.groundTruthText, el.predictionText].forEach(container => {
+      container.addEventListener('mouseup', () => {
+        const sel = getSelectionOffsets(container);
+        if (!sel) return;
+        const type = container === el.groundTruthText ? 'ground_truth' : 'prediction';
+        applySelection(type, sel.start, sel.end);
+        const s = window.getSelection();
+        if (s) s.removeAllRanges();
+      });
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+      const key = ev.key.toLowerCase();
+      if (key === 'm') {
+        ev.preventDefault();
+        if (!el.addMatchBtn.disabled) createMatch();
+      }
+      if (/^[1-9]$/.test(key)) {
+        const c = getCase();
+        if (!c) return;
+        const ann = ensureAnn(c.id);
+        const i = Number(key) - 1;
+        if (ann.matches[i]) {
+          ev.preventDefault();
+          setActiveMatch(ann.matches[i].id);
+        }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

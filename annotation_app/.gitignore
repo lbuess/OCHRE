@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+outputs/
+
+# RadEval download and rebuilt output (contain report text)
+reader_study_final_with_annotationsv3.csv
+radeval_mf_full/
+
+# Original exports of the readers (contain report text)
+reader_exports/

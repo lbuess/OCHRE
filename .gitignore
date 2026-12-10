@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.DS_Store
+.vscode/
+.idea/
+
+# Hugging Face release material (model cards, upload script); kept local
+hf_release/
+
+# output of examples/run_ochre.py
+ochre_results.csv
+
+# Evaluation suite for the paper benchmarks; kept local
+eval/
